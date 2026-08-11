@@ -1,13 +1,12 @@
 {
-  "name": "我的减脂计划",
-  "short_name": "减脂打卡",
-  "start_url": "./index.html",
+  "name": "身体 · 育儿计划",
+  "short_name": "身体育儿",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f6f8",
   "theme_color": "#111827",
   "lang": "zh-CN",
-  "description": "2026.07.01—2027.05.01减脂计划、每日打卡与周复盘",
   "icons": [
     {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
     {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
