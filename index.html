@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>我的减脂计划</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root{
+      --bg:#f5f6f8;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;
+      --good:#15803d;--warn:#b45309;--bad:#b91c1c;--accent:#111827;--soft:#eef2f7;
+      --shadow:0 8px 24px rgba(17,24,39,.06);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;background:var(--bg);color:var(--text)}
+    .app{max-width:980px;margin:0 auto;padding:16px 14px 96px}
+    header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin:8px 2px 16px}
+    h1{font-size:24px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;line-height:1.45}
+    button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:white;font-weight:650;cursor:pointer}
+    .btn.secondary{background:#fff;color:var(--text);border:1px solid var(--line)}
+    .btn.danger{background:#fff;color:var(--bad);border:1px solid #fecaca}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+    .span-12{grid-column:span 12}.span-6{grid-column:span 6}.span-4{grid-column:span 4}.span-8{grid-column:span 8}
+    .metric{font-size:30px;font-weight:780;letter-spacing:-.02em}.label{font-size:12px;color:var(--muted);margin-bottom:6px}.tiny{font-size:12px;color:var(--muted)}
+    .progress{height:12px;background:#edf0f3;border-radius:999px;overflow:hidden}.progress>i{display:block;height:100%;background:#111827;border-radius:inherit}
+    .section-title{font-size:17px;font-weight:760;margin:0 0 12px}.section-note{font-size:12px;color:var(--muted);margin-top:-6px;margin-bottom:10px}
+    label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+    input,select,textarea{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10px 11px;font:inherit;background:#fff;color:var(--text)}
+    textarea{min-height:72px;resize:vertical}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.check{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:13px;background:#fff}.check input{width:auto;margin-top:2px}
+    .status{padding:10px 12px;border-radius:10px;font-size:13px;font-weight:650}.green{color:var(--good);background:#f0fdf4}.yellow{color:var(--warn);background:#fffbeb}.red{color:var(--bad);background:#fef2f2}.gray{color:#374151;background:#f3f4f6}
+    .tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:20}.tabs>div{width:min(980px,100%);display:grid;grid-template-columns:repeat(5,1fr)}
+    .tab{background:transparent;color:#6b7280;padding:12px 4px;border-radius:0;font-size:12px}.tab.active{color:#111827;font-weight:800;background:#f9fafb}
+    .page{display:none}.page.active{display:block}
+    table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid var(--line);padding:9px 7px;text-align:left}th{color:#4b5563;font-weight:700;background:#fafafa;position:sticky;top:0}
+    .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 8px;font-size:11px;margin:2px 3px 2px 0;background:#fff}
+    .rules h3{font-size:15px;margin:18px 0 8px}.rules p,.rules li{font-size:13px;line-height:1.65;color:#374151}.rules ul{padding-left:20px;margin-top:6px}
+    canvas{width:100%;height:230px;border-radius:12px;background:#fff}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar button{font-size:12px}
+    .month-card{margin-bottom:10px}.milestone{display:grid;grid-template-columns:90px 90px 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+    .footer-note{margin-top:14px;font-size:11px;color:var(--muted);line-height:1.5}
+    @media(max-width:720px){.span-6,.span-4,.span-8{grid-column:span 12}.checks{grid-template-columns:1fr}.two,.three{grid-template-columns:1fr}.metric{font-size:26px}.app{padding-left:10px;padding-right:10px}.card{padding:14px}.milestone{grid-template-columns:78px 72px 1fr}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>我的减脂计划</h1>
+      <div class="sub">2026.07.01 74.0 kg → 2027.05.01 52.5 kg<br>重点：稳定减脂 · 保肌肉 · 饭后活动 · 改善代谢</div>
+    </div>
+    <button id="installBtn" class="btn secondary" style="display:none">安装APP</button>
+  </header>
+
+  <main>
+    <section id="home" class="page active">
+      <div class="grid">
+        <div class="card span-4"><div class="label">最新体重</div><div class="metric"><span id="latestWeight">71.2</span><small style="font-size:15px"> kg</small></div><div class="tiny" id="latestDate">基准：2026-08-11</div></div>
+        <div class="card span-4"><div class="label">距离目标</div><div class="metric"><span id="remainingWeight">18.7</span><small style="font-size:15px"> kg</small></div><div class="tiny">目标 52.5 kg</div></div>
+        <div class="card span-4"><div class="label">总进度</div><div class="metric"><span id="progressPct">13</span><small style="font-size:15px">%</small></div><div class="progress" style="margin-top:10px"><i id="progressBar" style="width:13%"></i></div></div>
+
+        <div class="card span-8">
+          <div class="section-title">体重趋势</div>
+          <canvas id="chart" width="900" height="280"></canvas>
+          <div class="footer-note">黑线：实际记录；灰色虚线：目标趋势。日波动不用于调整饮食，以7日平均为判断依据。</div>
+        </div>
+        <div class="card span-4">
+          <div class="section-title">本周状态</div>
+          <div id="weeklyStatus" class="status gray">记录满7天后自动判断</div>
+          <div style="height:10px"></div>
+          <div class="label">本周7日均重</div><div style="font-size:22px;font-weight:750" id="weekAvg">—</div>
+          <div class="label" style="margin-top:12px">较上一完整7日</div><div style="font-size:22px;font-weight:750" id="weekDelta">—</div>
+          <div class="footer-note">绿色：-0.3～-0.7 kg/周，不调整；黄色：偏慢，连续2周才处理；红色：连续2周＞0.8 kg/周需评估。</div>
+        </div>
+
+        <div class="card span-12">
+          <div class="section-title">今天只做 8 件事</div>
+          <div class="checks" id="todaySummaryChecks"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="checkin" class="page">
+      <div class="card">
+        <div class="section-title">每日打卡</div>
+        <div class="two">
+          <div><label>日期</label><input type="date" id="dDate"></div>
+          <div><label>晨起体重（kg）</label><input type="number" id="dWeight" step="0.1" min="35" max="150" placeholder="如 70.8"></div>
+        </div>
+        <div class="two">
+          <div><label>睡眠（小时）</label><input type="number" id="dSleep" step="0.5" min="0" max="16"></div>
+          <div><label>月经状态</label><select id="dCycle"><option>非经期</option><option>经前7天</option><option>经期</option></select></div>
+        </div>
+        <label>饮食与活动</label>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="cBreakfast">早餐有蛋白质</label>
+          <label class="check"><input type="checkbox" id="cLunch">午餐按“½菜+¼蛋白+¼主食”</label>
+          <label class="check"><input type="checkbox" id="cDinner">晚餐有蛋白质+蔬菜</label>
+          <label class="check"><input type="checkbox" id="cNoLiquid">无明显液体热量</label>
+          <label class="check"><input type="checkbox" id="cNoSnack">无无意识零食/清盘</label>
+          <label class="check"><input type="checkbox" id="cLunchWalk">午饭后活动10–15分钟</label>
+          <label class="check"><input type="checkbox" id="cDinnerWalk">晚饭后活动10–15分钟</label>
+          <label class="check"><input type="checkbox" id="cWorkout">完成今日计划运动</label>
+        </div>
+        <div class="three">
+          <div><label>饥饿程度 0–10</label><input type="number" id="dHunger" min="0" max="10"></div>
+          <div><label>精神状态</label><select id="dEnergy"><option>好</option><option>一般</option><option>差</option></select></div>
+          <div><label>今天是否暴食</label><select id="dBinge"><option>否</option><option>是</option></select></div>
+        </div>
+        <label>今天做得最好的一件事</label><input id="dBest" placeholder="一句话即可">
+        <label>明天只改一件事</label><input id="dImprove" placeholder="只写一件">
+        <label>备注</label><textarea id="dNotes" placeholder="可记录聚餐、经前水肿、脚踝疼痛等"></textarea>
+        <div class="toolbar" style="margin-top:14px"><button id="saveDaily">保存今日打卡</button><button class="btn secondary" id="loadToday">读取今日记录</button></div>
+      </div>
+    </section>
+
+    <section id="calendar" class="page">
+      <div class="card month-card"><div class="section-title">目标里程碑</div><div id="milestones"></div></div>
+      <div class="card">
+        <div class="section-title">历史记录</div>
+        <div style="max-height:520px;overflow:auto"><table><thead><tr><th>日期</th><th>体重</th><th>完成度</th><th>午/晚饭后</th><th>运动</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="plan" class="page">
+      <div class="card rules">
+        <div class="section-title">执行方案与原则</div>
+        <h3>1. 总目标</h3>
+        <p>2026年7月1日 74.0 kg；2026年8月11日 71.2 kg；2027年5月1日目标 52.5 kg。计划期内平均减重约0.5 kg/周。当前策略不是继续极端压低饮食，而是维持稳定饮食、加入饭后活动和力量训练。</p>
+        <h3>2. 每周判断规则</h3>
+        <ul><li><b>绿色：</b>7日平均每周下降0.3–0.7 kg → 什么都不改。</li><li><b>黄色：</b>连续2周下降＜0.3 kg → 先查月经、聚餐、油、零食、饮料、活动量，再小幅调整。</li><li><b>红色：</b>连续2周下降＞0.8 kg，尤其伴随乏力、头晕、明显饥饿、睡眠变差 → 评估是否减得过快。</li></ul>
+        <h3>3. 饮食原则</h3>
+        <ul><li>不戒主食；午餐采用“½非淀粉蔬菜 + ¼蛋白质 + ¼主食”。</li><li>三餐尽量都有明确蛋白质，避免只吃“玉米+红薯+水果”一类低蛋白减脂餐。</li><li>避免液体热量、无意识零食和替别人清盘。</li><li>聚餐后下一餐恢复正常，不断食、不补偿性运动。</li></ul>
+        <h3>4. 饭后活动</h3>
+        <p>午饭后、晚饭后分别活动10–15分钟，优先作为长期习惯。目标不是“消耗一顿饭”，而是减少餐后久坐、增加日常活动并改善代谢。</p>
+        <h3>5. 运动阶段</h3>
+        <p><b>2026.08.11–08.31：</b>每周2次力量20–25分钟 + 饭后活动；周末可加30分钟低冲击运动。</p>
+        <p><b>2026.09：</b>每周120–150分钟活动 + 2次力量。</p>
+        <p><b>2026.10–2027.02：</b>每周150–180分钟有氧 + 3次力量，每次30–40分钟。</p>
+        <p><b>2027.03–05：</b>力量3次/周 + 有氧180–210分钟/周，以保肌肉和体型为优先。</p>
+        <h3>6. 力量训练A</h3><p>臀桥、弹力带/哑铃划船、靠墙或跪姿俯卧撑、坐姿肩推、Dead Bug、Bird Dog；每个动作10–15次×2组。</p>
+        <h3>7. 力量训练B</h3><p>臀桥、轻重量髋铰链/罗马尼亚硬拉、坐姿划船、胸推、侧抬腿、简化核心动作；每个动作10–15次×2组。</p>
+        <h3>8. 脚踝规则</h3><p>在脚踝疼痛原因明确、症状允许之前，不把跑步、跳绳、跳跃HIIT作为减脂工具。优先平地步行、游泳、固定自行车、椭圆机和不诱发疼痛的力量动作。</p>
+        <h3>9. 经期规则</h3><ul><li>经前7天体重突然上升0.5–2 kg，不据此调整饮食。</li><li>经期第1–2天不舒服时可取消或减量训练。</li><li>经期结束后恢复原计划，不做补偿。</li></ul>
+        <h3>10. 饥饿处理</h3><p>先区分“真饿”和“嘴馋”。真饿可补充牛奶、无糖酸奶、鸡蛋等；嘴馋先等10–20分钟，仍想吃就吃提前设定的小份，避免“忍到暴食”。</p>
+        <h3>11. 代谢健康节点</h3><p>从74 kg计算：70.3 kg = 减重5%；68.8 kg = 减重7%。既往有轻度胰岛素抵抗/餐后血糖偏高史，建议把体重和代谢指标同时作为项目结果；可与医生讨论空腹血糖、HbA1c、血脂及必要时75 g OGTT。</p>
+        <h3>12. 核心原则</h3><p><b>每天不要问“还能不能更狠一点”，而要问“这套方案我能不能长期继续做”。</b> 单日体重不决定当天饮食；每周复盘一次，每月只在有证据时调整。</p>
+      </div>
+    </section>
+
+    <section id="data" class="page">
+      <div class="card">
+        <div class="section-title">数据管理</div>
+        <p class="section-note">所有数据默认只保存在当前浏览器/设备的本地存储中。</p>
+        <div class="toolbar">
+          <button id="exportJson">导出备份 JSON</button>
+          <button id="exportCsv" class="btn secondary">导出体重 CSV</button>
+          <label class="btn secondary" style="cursor:pointer">导入备份<input type="file" id="importJson" accept="application/json" style="display:none"></label>
+          <button id="resetData" class="btn danger">清空全部记录</button>
+        </div>
+        <div class="footer-note">建议每月导出一次备份。更换手机/浏览器前务必先导出JSON。</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs"><div>
+  <button class="tab active" data-page="home">首页</button>
+  <button class="tab" data-page="checkin">打卡</button>
+  <button class="tab" data-page="calendar">日历</button>
+  <button class="tab" data-page="plan">方案</button>
+  <button class="tab" data-page="data">数据</button>
+</div></nav>
+
+<script>
+const PLAN={startDate:'2026-07-01',startWeight:74,baselineDate:'2026-08-11',baselineWeight:71.2,targetDate:'2027-05-01',targetWeight:52.5};
+const milestones=[
+['2026-08-11',71.2,'当前基准，保持现有饮食并开始运动'],['2026-09-01',69.7,'建立饭后活动与力量训练'],['2026-10-01',67.6,'活动达到约150 min/周'],['2026-11-01',65.4,'进入稳定减脂期'],['2026-12-01',63.2,'年底聚餐期守住节奏'],['2027-01-01',61.0,'春节前守住趋势'],['2027-02-01',58.8,'进入60 kg以下'],['2027-03-01',56.8,'体型优先，保肌肉'],['2027-04-01',54.6,'最后阶段不激进'],['2027-05-01',52.5,'目标完成并进入维持期']
+];
+const KEYS=['cBreakfast','cLunch','cDinner','cNoLiquid','cNoSnack','cLunchWalk','cDinnerWalk','cWorkout'];
+function entries(){try{return JSON.parse(localStorage.getItem('wl_entries')||'{}')}catch{return {}}}
+function saveEntries(o){localStorage.setItem('wl_entries',JSON.stringify(o))}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmt(n,d=1){return Number(n).toFixed(d)}
+function daysBetween(a,b){return (new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000}
+function targetAt(date){
+  if(date<=PLAN.baselineDate) return PLAN.baselineWeight;
+  if(date>=PLAN.targetDate) return PLAN.targetWeight;
+  const t=daysBetween(PLAN.baselineDate,date)/daysBetween(PLAN.baselineDate,PLAN.targetDate);
+  return PLAN.baselineWeight+(PLAN.targetWeight-PLAN.baselineWeight)*t;
+}
+function getSortedWeights(){
+  const e=entries(); return Object.values(e).filter(x=>Number.isFinite(+x.weight)).map(x=>({date:x.date,weight:+x.weight})).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function latest(){const a=getSortedWeights();return a.length?a[a.length-1]:{date:PLAN.baselineDate,weight:PLAN.baselineWeight}}
+function completion(entry){return KEYS.filter(k=>entry&&entry[k]).length}
+function setPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='home'){refreshHome()}if(p==='calendar'){renderHistory()}}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+
+function refreshHome(){
+  const l=latest(); document.getElementById('latestWeight').textContent=fmt(l.weight);document.getElementById('latestDate').textContent='最新记录：'+l.date;
+  const remain=Math.max(0,l.weight-PLAN.targetWeight);document.getElementById('remainingWeight').textContent=fmt(remain);
+  const pct=Math.max(0,Math.min(100,(PLAN.startWeight-l.weight)/(PLAN.startWeight-PLAN.targetWeight)*100));document.getElementById('progressPct').textContent=Math.round(pct);document.getElementById('progressBar').style.width=pct+'%';
+  const ws=weeklyStats();document.getElementById('weekAvg').textContent=ws.current==null?'—':fmt(ws.current)+' kg';document.getElementById('weekDelta').textContent=ws.delta==null?'—':(ws.delta>0?'+':'')+fmt(ws.delta)+' kg';
+  const el=document.getElementById('weeklyStatus');el.className='status '+ws.cls;el.textContent=ws.text;
+  const td=entries()[todayStr()]||{};const labels=[['cBreakfast','早餐蛋白'],['cLunch','午餐结构'],['cDinner','晚餐结构'],['cNoLiquid','无液体热量'],['cNoSnack','无无意识零食'],['cLunchWalk','午后活动'],['cDinnerWalk','晚后活动'],['cWorkout','计划运动']];
+  document.getElementById('todaySummaryChecks').innerHTML=labels.map(([k,l])=>`<div class="check">${td[k]?'✓':'□'} ${l}</div>`).join('');
+  drawChart();
+}
+function weeklyStats(){
+  const a=getSortedWeights(); if(a.length<7)return{current:null,delta:null,cls:'gray',text:'记录满7天后自动判断'};
+  const last=a.slice(-7); const cur=last.reduce((s,x)=>s+x.weight,0)/last.length;
+  if(a.length<14)return{current:cur,delta:null,cls:'gray',text:'已有7日均重；满14天后判断周变化'};
+  const prev=a.slice(-14,-7);const pa=prev.reduce((s,x)=>s+x.weight,0)/prev.length;const d=cur-pa;
+  if(d<=-0.3&&d>=-0.7)return{current:cur,delta:d,cls:'green',text:'绿色：速度合适，不调整'};
+  if(d>-0.3)return{current:cur,delta:d,cls:'yellow',text:'黄色：偏慢，先观察是否连续2周'};
+  if(d<-0.8)return{current:cur,delta:d,cls:'red',text:'红色：偏快，若连续2周需评估'};
+  return{current:cur,delta:d,cls:'gray',text:'接近目标区间，继续观察'};
+}
+function drawChart(){
+  const c=document.getElementById('chart'),ctx=c.getContext('2d'); const DPR=window.devicePixelRatio||1; const w=c.clientWidth||900,h=230;c.width=w*DPR;c.height=h*DPR;ctx.scale(DPR,DPR);ctx.clearRect(0,0,w,h);
+  const data=getSortedWeights(); const start=new Date(PLAN.baselineDate+'T00:00:00'), end=new Date(PLAN.targetDate+'T00:00:00');
+  const yMax=72,yMin=51.5,pad={l:38,r:10,t:14,b:28};const X=d=>pad.l+(new Date(d+'T00:00:00')-start)/(end-start)*(w-pad.l-pad.r);const Y=v=>pad.t+(yMax-v)/(yMax-yMin)*(h-pad.t-pad.b);
+  ctx.strokeStyle='#e5e7eb';ctx.lineWidth=1;ctx.fillStyle='#6b7280';ctx.font='11px sans-serif';[72,68,64,60,56,52].forEach(v=>{ctx.beginPath();ctx.moveTo(pad.l,Y(v));ctx.lineTo(w-pad.r,Y(v));ctx.stroke();ctx.fillText(v+'',4,Y(v)+4)});
+  ctx.setLineDash([6,5]);ctx.strokeStyle='#9ca3af';ctx.lineWidth=2;ctx.beginPath();milestones.forEach((m,i)=>{const x=X(m[0]),y=Y(m[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.setLineDash([]);
+  if(data.length){ctx.strokeStyle='#111827';ctx.lineWidth=2.5;ctx.beginPath();data.forEach((p,i)=>{const x=X(p.date),y=Y(p.weight);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle='#111827';data.slice(-12).forEach(p=>{ctx.beginPath();ctx.arc(X(p.date),Y(p.weight),2.5,0,Math.PI*2);ctx.fill()})}
+  ctx.fillStyle='#6b7280';ctx.font='11px sans-serif';[['2026-08-11','8月'],['2026-11-01','11月'],['2027-02-01','2月'],['2027-05-01','5月']].forEach(x=>ctx.fillText(x[1],X(x[0])-10,h-8));
+}
+
+function loadDate(d){const e=entries()[d]||{};document.getElementById('dDate').value=d;document.getElementById('dWeight').value=e.weight??'';document.getElementById('dSleep').value=e.sleep??'';document.getElementById('dCycle').value=e.cycle||'非经期';KEYS.forEach(k=>document.getElementById(k).checked=!!e[k]);document.getElementById('dHunger').value=e.hunger??'';document.getElementById('dEnergy').value=e.energy||'好';document.getElementById('dBinge').value=e.binge||'否';document.getElementById('dBest').value=e.best||'';document.getElementById('dImprove').value=e.improve||'';document.getElementById('dNotes').value=e.notes||''}
+function saveDaily(){const d=document.getElementById('dDate').value||todayStr();const o=entries();const e={date:d,weight:document.getElementById('dWeight').value===''?null:+document.getElementById('dWeight').value,sleep:document.getElementById('dSleep').value===''?null:+document.getElementById('dSleep').value,cycle:document.getElementById('dCycle').value,hunger:document.getElementById('dHunger').value===''?null:+document.getElementById('dHunger').value,energy:document.getElementById('dEnergy').value,binge:document.getElementById('dBinge').value,best:document.getElementById('dBest').value,improve:document.getElementById('dImprove').value,notes:document.getElementById('dNotes').value};KEYS.forEach(k=>e[k]=document.getElementById(k).checked);o[d]=e;saveEntries(o);alert('已保存 '+d);refreshHome()}
+document.getElementById('saveDaily').onclick=saveDaily;document.getElementById('loadToday').onclick=()=>loadDate(document.getElementById('dDate').value||todayStr());document.getElementById('dDate').onchange=e=>loadDate(e.target.value);
+
+function renderMilestones(){document.getElementById('milestones').innerHTML=milestones.map(m=>`<div class="milestone"><b>${m[0].slice(5)}</b><span>${m[1].toFixed(1)} kg</span><span>${m[2]}</span></div>`).join('')}
+function renderHistory(){const a=Object.values(entries()).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('historyBody').innerHTML=a.length?a.map(e=>`<tr><td>${e.date}</td><td>${e.weight??'—'}</td><td>${completion(e)}/8</td><td>${e.cLunchWalk?'✓':'—'} / ${e.cDinnerWalk?'✓':'—'}</td><td>${e.cWorkout?'✓':'—'}</td></tr>`).join(''):'<tr><td colspan="5">还没有打卡记录</td></tr>'}
+
+function download(name,text,type){const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),500)}
+document.getElementById('exportJson').onclick=()=>download('减脂APP备份_'+todayStr()+'.json',JSON.stringify({plan:PLAN,entries:entries()},null,2),'application/json;charset=utf-8');
+document.getElementById('exportCsv').onclick=()=>{const rows=[['日期','体重kg','睡眠h','完成度','午饭后活动','晚饭后活动','计划运动','月经状态','饥饿','精神','暴食']];Object.values(entries()).sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>rows.push([e.date,e.weight??'',e.sleep??'',completion(e),e.cLunchWalk?'1':'0',e.cDinnerWalk?'1':'0',e.cWorkout?'1':'0',e.cycle||'',e.hunger??'',e.energy||'',e.binge||'']));download('减脂记录_'+todayStr()+'.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8')};
+document.getElementById('importJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.entries)throw 0;saveEntries(j.entries);alert('导入成功');refreshHome();renderHistory()}catch{alert('备份文件格式不正确')}};
+document.getElementById('resetData').onclick=()=>{if(confirm('确认清空所有本地打卡记录？此操作不可撤销。')){localStorage.removeItem('wl_entries');refreshHome();renderHistory();loadDate(todayStr())}};
+
+let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;document.getElementById('installBtn').style.display='block'});document.getElementById('installBtn').onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById('installBtn').style.display='none'}};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+renderMilestones();loadDate(todayStr());refreshHome();
+window.addEventListener('resize',()=>{if(document.getElementById('home').classList.contains('active'))drawChart()});
+</script>
+</body>
+</html>
