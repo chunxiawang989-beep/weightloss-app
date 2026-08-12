@@ -28,7 +28,7 @@ canvas{width:100%;height:230px;border-radius:12px;background:#fff}
 </head>
 <body>
 <div class="app">
-<header><h1>身体 · 育儿计划 <span class="tiny">V2.0</span></h1><div class="sub">一个APP管理两件长期重要的事：稳定减脂 · 高质量陪伴。育儿不追求满分，只记录趋势和成长。</div></header>
+<header><h1>身体 · 育儿计划 <span class="tiny">V2.1</span></h1><div class="sub">一个APP管理两件长期重要的事：稳定减脂 · 高质量陪伴。育儿不追求满分，只记录趋势和成长。</div></header>
 <div class="module-switch"><button class="module-btn active" data-module="body">我的身体</button><button class="module-btn parent" data-module="parent">孩子成长</button></div>
 
 <section id="bodyModule" class="module active">
@@ -125,7 +125,7 @@ canvas{width:100%;height:230px;border-radius:12px;background:#fff}
 <nav id="parentNav" class="tabs"><div><button class="tab ptab active" data-page="pHome">今天</button><button class="tab ptab" data-page="pCheckin">打卡</button><button class="tab ptab" data-page="pEvents">成长记录</button><button class="tab ptab" data-page="pReview">复盘</button><button class="tab ptab" data-page="pPlan">总方案</button></div></nav>
 
 <script>
-const APP_VERSION='2.0';
+const APP_VERSION='2.1';
 const PLAN={startDate:'2026-07-01',startWeight:74,baselineDate:'2026-08-11',baselineWeight:71.2,targetDate:'2027-05-01',targetWeight:52.5};
 const milestones=[['2026-08-11',71.2,'当前基准，保持饮食并开始运动'],['2026-09-01',69.7,'建立饭后活动与力量训练'],['2026-10-01',67.6,'活动达到约150 min/周'],['2026-11-01',65.4,'进入稳定减脂期'],['2026-12-01',63.2,'年底聚餐期守住节奏'],['2027-01-01',61.0,'春节前守住趋势'],['2027-02-01',58.8,'进入60 kg以下'],['2027-03-01',56.8,'体型优先，保肌肉'],['2027-04-01',54.6,'最后阶段不激进'],['2027-05-01',52.5,'目标完成并进入维持期']];
 const W_KEYS=['cBreakfast','cLunch','cDinner','cNoLiquid','cNoSnack','cLunchWalk','cDinnerWalk','cWorkout'];
@@ -155,11 +155,50 @@ function latest(){const a=getSortedWeights();return a.length?a[a.length-1]:{date
 function weeklyStats(){const a=getSortedWeights();if(a.length<7)return{current:null,delta:null,cls:'gray',text:'记录满7天后自动判断'};const last=a.slice(-7),cur=last.reduce((s,x)=>s+x.weight,0)/last.length;if(a.length<14)return{current:cur,delta:null,cls:'gray',text:'已有7日均重；满14天后判断周变化'};const prev=a.slice(-14,-7),pa=prev.reduce((s,x)=>s+x.weight,0)/prev.length,d=cur-pa;if(d<=-0.3&&d>=-0.7)return{current:cur,delta:d,cls:'green',text:'绿色：速度合适，不调整'};if(d>-0.3)return{current:cur,delta:d,cls:'yellow',text:'黄色：偏慢，先观察是否连续2周'};if(d<-0.8)return{current:cur,delta:d,cls:'red',text:'红色：偏快，若连续2周需评估'};return{current:cur,delta:d,cls:'gray',text:'接近目标区间，继续观察'}}
 function refreshHome(){const l=latest();document.getElementById('latestWeight').textContent=fmt(l.weight);document.getElementById('latestDate').textContent='最新记录：'+l.date;document.getElementById('remainingWeight').textContent=fmt(Math.max(0,l.weight-PLAN.targetWeight));const pct=Math.max(0,Math.min(100,(PLAN.startWeight-l.weight)/(PLAN.startWeight-PLAN.targetWeight)*100));document.getElementById('progressPct').textContent=Math.round(pct);document.getElementById('progressBar').style.width=pct+'%';const ws=weeklyStats();document.getElementById('weekAvg').textContent=ws.current==null?'—':fmt(ws.current)+' kg';document.getElementById('weekDelta').textContent=ws.delta==null?'—':(ws.delta>0?'+':'')+fmt(ws.delta)+' kg';const el=document.getElementById('weeklyStatus');el.className='status '+ws.cls;el.textContent=ws.text;const td=entries()[todayStr()]||{};const labels=[['cBreakfast','早餐蛋白'],['cLunch','午餐结构'],['cDinner','晚餐结构'],['cNoLiquid','无液体热量'],['cNoSnack','无无意识零食'],['cLunchWalk','午后活动'],['cDinnerWalk','晚后活动'],['cWorkout','计划运动']];document.getElementById('todaySummaryChecks').innerHTML=labels.map(([k,l])=>`<div class="check">${td[k]?'✓':'□'} ${l}</div>`).join('');drawChart()}
 function drawChart(){const c=document.getElementById('chart');if(!c)return;const ctx=c.getContext('2d'),DPR=window.devicePixelRatio||1,w=c.clientWidth||900,h=230;c.width=w*DPR;c.height=h*DPR;ctx.scale(DPR,DPR);ctx.clearRect(0,0,w,h);const data=getSortedWeights(),start=new Date(PLAN.baselineDate+'T00:00:00'),end=new Date(PLAN.targetDate+'T00:00:00'),yMax=72,yMin=51.5,pad={l:38,r:10,t:14,b:28},X=d=>pad.l+(new Date(d+'T00:00:00')-start)/(end-start)*(w-pad.l-pad.r),Y=v=>pad.t+(yMax-v)/(yMax-yMin)*(h-pad.t-pad.b);ctx.strokeStyle='#e5e7eb';ctx.lineWidth=1;ctx.fillStyle='#6b7280';ctx.font='11px sans-serif';[72,68,64,60,56,52].forEach(v=>{ctx.beginPath();ctx.moveTo(pad.l,Y(v));ctx.lineTo(w-pad.r,Y(v));ctx.stroke();ctx.fillText(v+'',4,Y(v)+4)});ctx.setLineDash([6,5]);ctx.strokeStyle='#9ca3af';ctx.lineWidth=2;ctx.beginPath();milestones.forEach((m,i)=>{i?ctx.lineTo(X(m[0]),Y(m[1])):ctx.moveTo(X(m[0]),Y(m[1]))});ctx.stroke();ctx.setLineDash([]);if(data.length){ctx.strokeStyle='#111827';ctx.lineWidth=2.5;ctx.beginPath();data.forEach((p,i)=>{i?ctx.lineTo(X(p.date),Y(p.weight)):ctx.moveTo(X(p.date),Y(p.weight))});ctx.stroke();ctx.fillStyle='#111827';data.slice(-12).forEach(p=>{ctx.beginPath();ctx.arc(X(p.date),Y(p.weight),2.5,0,Math.PI*2);ctx.fill()})}ctx.fillStyle='#6b7280';ctx.font='11px sans-serif';[['2026-08-11','8月'],['2026-11-01','11月'],['2027-02-01','2月'],['2027-05-01','5月']].forEach(x=>ctx.fillText(x[1],X(x[0])-10,h-8))}
-function loadDate(d){const e=entries()[d]||{};dDate.value=d;dWeight.value=e.weight??'';dSleep.value=e.sleep??'';dCycle.value=e.cycle||'非经期';W_KEYS.forEach(k=>document.getElementById(k).checked=!!e[k]);dHunger.value=e.hunger??'';dEnergy.value=e.energy||'好';dBinge.value=e.binge||'否';dBest.value=e.best||'';dImprove.value=e.improve||'';dNotes.value=e.notes||''}
-function saveDaily(){const d=dDate.value||todayStr(),o=entries(),e={date:d,weight:dWeight.value===''?null:+dWeight.value,sleep:dSleep.value===''?null:+dSleep.value,cycle:dCycle.value,hunger:dHunger.value===''?null:+dHunger.value,energy:dEnergy.value,binge:dBinge.value,best:dBest.value,improve:dImprove.value,notes:dNotes.value};W_KEYS.forEach(k=>e[k]=document.getElementById(k).checked);o[d]=e;saveEntries(o);alert('减脂打卡已保存 '+d);refreshHome()}
-saveDaily.onclick=saveDaily;loadToday.onclick=()=>loadDate(dDate.value||todayStr());dDate.onchange=e=>loadDate(e.target.value);
-function renderMilestones(){milestonesEl=document.getElementById('milestones');milestonesEl.innerHTML=milestones.map(m=>`<div class="milestone"><b>${m[0].slice(5)}</b><span>${m[1].toFixed(1)} kg</span><span>${m[2]}</span></div>`).join('')}
-function renderHistory(){const a=Object.values(entries()).sort((a,b)=>b.date.localeCompare(a.date));historyBody.innerHTML=a.length?a.map(e=>`<tr><td>${e.date}</td><td>${e.weight??'—'}</td><td>${completion(e,W_KEYS)}/8</td><td>${e.cLunchWalk?'✓':'—'} / ${e.cDinnerWalk?'✓':'—'}</td><td>${e.cWorkout?'✓':'—'}</td></tr>`).join(''):'<tr><td colspan="5">还没有记录</td></tr>'}
+function loadDate(d){
+  const e=entries()[d]||{};
+  document.getElementById('dDate').value=d;
+  document.getElementById('dWeight').value=e.weight??'';
+  document.getElementById('dSleep').value=e.sleep??'';
+  document.getElementById('dCycle').value=e.cycle||'非经期';
+  W_KEYS.forEach(k=>document.getElementById(k).checked=!!e[k]);
+  document.getElementById('dHunger').value=e.hunger??'';
+  document.getElementById('dEnergy').value=e.energy||'好';
+  document.getElementById('dBinge').value=e.binge||'否';
+  document.getElementById('dBest').value=e.best||'';
+  document.getElementById('dImprove').value=e.improve||'';
+  document.getElementById('dNotes').value=e.notes||'';
+}
+function saveWeightDaily(){
+  const dateEl=document.getElementById('dDate');
+  const d=dateEl.value||todayStr();
+  const o=entries();
+  const weightEl=document.getElementById('dWeight');
+  const sleepEl=document.getElementById('dSleep');
+  const hungerEl=document.getElementById('dHunger');
+  const e={
+    date:d,
+    weight:weightEl.value===''?null:+weightEl.value,
+    sleep:sleepEl.value===''?null:+sleepEl.value,
+    cycle:document.getElementById('dCycle').value,
+    hunger:hungerEl.value===''?null:+hungerEl.value,
+    energy:document.getElementById('dEnergy').value,
+    binge:document.getElementById('dBinge').value,
+    best:document.getElementById('dBest').value,
+    improve:document.getElementById('dImprove').value,
+    notes:document.getElementById('dNotes').value
+  };
+  W_KEYS.forEach(k=>e[k]=document.getElementById(k).checked);
+  o[d]=e;
+  saveEntries(o);
+  alert('减脂打卡已保存 '+d);
+  refreshHome();
+}
+document.getElementById('saveDaily').onclick=saveWeightDaily;
+document.getElementById('loadToday').onclick=()=>loadDate(document.getElementById('dDate').value||todayStr());
+document.getElementById('dDate').onchange=e=>loadDate(e.target.value);
+function renderMilestones(){const milestonesEl=document.getElementById('milestones');milestonesEl.innerHTML=milestones.map(m=>`<div class="milestone"><b>${m[0].slice(5)}</b><span>${m[1].toFixed(1)} kg</span><span>${m[2]}</span></div>`).join('')}
+function renderHistory(){const a=Object.values(entries()).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('historyBody').innerHTML=a.length?a.map(e=>`<tr><td>${e.date}</td><td>${e.weight??'—'}</td><td>${completion(e,W_KEYS)}/8</td><td>${e.cLunchWalk?'✓':'—'} / ${e.cDinnerWalk?'✓':'—'}</td><td>${e.cWorkout?'✓':'—'}</td></tr>`).join(''):'<tr><td colspan="5">还没有记录</td></tr>'}
 
 // Parenting module
 function getParentSorted(){return Object.values(pEntries()).sort((a,b)=>a.date.localeCompare(b.date))}
